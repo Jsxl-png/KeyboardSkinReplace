@@ -102,7 +102,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           # The Actions token cannot update workflow files; keep the
           # committed workflow and commit back only source/icon/zip removal.
-          git checkout -- .github/workflows/build.yml
+          git checkout -- .github/workflows/keyboard-skin-replace-build.yml
           git add -A
           if git diff --cached --quiet; then
             echo "Source and icon already up to date."
