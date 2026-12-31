@@ -460,6 +460,12 @@ static void KSRStyleKeyplane(UIView *plane) {
             imageView.clipsToBounds = YES;
             imageView.userInteractionEnabled = NO;
             [cap addSubview:imageView];
+            UILabel *motif = [[UILabel alloc] init];
+            motif.tag = 7791;
+            motif.font = [UIFont systemFontOfSize:11];
+            motif.alpha = 0.85;
+            motif.userInteractionEnabled = NO;
+            [cap addSubview:motif];
             [cap addSubview:label];
             objc_setAssociatedObject(keyView, kKSRCapKey, cap, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
         } else {
@@ -534,6 +540,9 @@ static void KSRStyleKeyplane(UIView *plane) {
         CGFloat fontSize = glyph.length <= 1 ? 22.0 : (glyph.length <= 3 ? 16.0 : 13.0);
         if (frameInPlane.size.height > 60) fontSize += 3.0; // nine-grid keys
         label.font = [UIFont systemFontOfSize:fontSize weight:UIFontWeightRegular];
+        UILabel *motifLabel = (UILabel *)[cap viewWithTag:7791];
+        motifLabel.text = mergedMemberOnly ? @"" : (kSkin[@"motif"] ?: @"");
+        motifLabel.frame = CGRectMake(cap.bounds.size.width - 20, 1, 18, 16);
     }
 }
 

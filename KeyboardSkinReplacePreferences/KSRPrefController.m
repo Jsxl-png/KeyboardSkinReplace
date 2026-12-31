@@ -135,6 +135,12 @@
             CGSize ts = [title sizeWithAttributes:isAccent ? accentAttrs : attrs];
             [title drawAtPoint:CGPointMake(x + (w - ts.width) / 2, y + (rowH - ts.height) / 2)
                 withAttributes:isAccent ? accentAttrs : attrs];
+            // Theme motif material in the key corner, like the video themes.
+            NSString *motif = skin[@"motif"];
+            if (motif.length && w > 26) {
+                [motif drawAtPoint:CGPointMake(x + w - 17, y + 1)
+                    withAttributes:@{NSFontAttributeName: [UIFont systemFontOfSize:11]}];
+            }
             x += w + gap;
         }
     }
