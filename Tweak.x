@@ -544,7 +544,7 @@ static void KSRStyleKeyplane(UIView *plane) {
         cap.backgroundColor = mergedMemberOnly ? [UIColor clearColor]
             : [(override[@"bg"] ? KSRColorFromHex(override[@"bg"])
                                 : KSRKeyColor(special, accent, col, row))
-                  colorWithAlphaComponent:override[@"bg"] ? 0.85 : 0.62];
+                  colorWithAlphaComponent:override[@"bg"] ? 0.9 : 0.78];
         cap.layer.cornerRadius = MIN(kCornerRadius, cap.frame.size.height * 0.16); // follow native keyboard key corner
         cap.layer.shadowOpacity = mergedMemberOnly ? 0.0 : 0.12;
         // Joined cap border is optional per group （可带边框可不带）.
@@ -577,6 +577,62 @@ static void KSRStyleKeyplane(UIView *plane) {
         UILabel *motifLabel = (UILabel *)[cap viewWithTag:7791];
         motifLabel.text = mergedMemberOnly ? @"" : (kSkin[@"motif"] ?: @"");
         motifLabel.frame = CGRectMake(cap.bounds.size.width - 20, 1, 18, 16);
+    }
+
+    // Fallback: if regular keys were not found as views (split rendering),
+    // draw tint caps on the native grid geometry so 26/9 always take effect.
+    for (UIView *sub in [plane.subviews copy]) {
+        if (sub.tag == 7795) [sub removeFromSuperview];
+    }
+    NSInteger glyphKeys = 0; BOOL sawLetter = NO, sawDigit = NO;
+    for (UIView *kv in keyViews) {
+        NSString *nm = nil; NSString *disp = KSRKeyDisplayString(kv, &nm);
+        NSString *g = KSRGlyphForName(nm, disp);
+        if (g.length == 1) {
+            glyphKeys++;
+            unichar c = [g characterAtIndex:0];
+            if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z')) sawLetter = YES;
+            if (c >= '0' && c <= '9') sawDigit = YES;
+        }
+    }
+    if (glyphKeys < 10) {
+        CGFloat W = plane.bounds.size.width, H = plane.bounds.size.height;
+        NSMutableArray<NSValue *> *rects = [NSMutableArray array];
+        if (sawDigit && !sawLetter) {
+            // Nine-grid centre 3x3.
+            CGFloat x0 = W * 0.215, cw = W * 0.19, gap = W * 0.012;
+            CGFloat rh = H / 4.0;
+            for (int r = 0; r < 3; r++)
+                for (int c = 0; c < 3; c++)
+                    [rects addObject:[NSValue valueWithCGRect:CGRectMake(
+                        x0 + c * (cw + gap), r * rh + 4, cw, rh - 8)]];
+            // 0 key bottom centre.
+            [rects addObject:[NSValue valueWithCGRect:CGRectMake(
+                x0 + (cw + gap), 3 * rh + 4, cw, rh - 8)]];
+        } else {
+            // 26-key letter rows.
+            CGFloat rh = H / 4.0;
+            int counts[3] = {10, 9, 7};
+            for (int r = 0; r < 3; r++) {
+                CGFloat kw = W / 10.0;
+                CGFloat x0 = (W - counts[r] * kw) / 2.0;
+                if (r == 2) x0 = W * 0.15;
+                for (int c = 0; c < counts[r]; c++)
+                    [rects addObject:[NSValue valueWithCGRect:CGRectMake(
+                        x0 + c * kw + 3, r * rh + 4, kw - 6, rh - 8)]];
+            }
+        }
+        NSInteger idx = 0;
+        for (NSValue *v in rects) {
+            UIView *tint = [[UIView alloc] initWithFrame:v.CGRectValue];
+            tint.tag = 7795;
+            tint.userInteractionEnabled = NO;
+            tint.backgroundColor = [KSRKeyColor(NO, NO, idx % 10, idx / 10)
+                colorWithAlphaComponent:0.55];
+            tint.layer.cornerRadius = MIN(kCornerRadius, v.CGRectValue.size.height * 0.16);
+            [plane addSubview:tint];
+            idx++;
+        }
     }
 }
 
