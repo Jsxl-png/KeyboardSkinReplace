@@ -345,7 +345,7 @@ static void KSRStyleKeyplane(UIView *plane) {
     BOOL active = KSRActive();
     // Native split-image layers draw all caps/backgrounds at once; hide them
     // while our own caps are up, restore them when switched off.
-    for (NSString *ivar in @[@"_keyBackgrounds", @"_keyBorders"]) {
+    for (NSString *ivar in @[]) { // keep native caps/backgrounds; only recolour
         @try {
             UIView *split = [plane valueForKey:ivar];
             if ([split isKindOfClass:[UIView class]]) split.alpha = active ? 0.0 : 1.0;
@@ -539,9 +539,12 @@ static void KSRStyleKeyplane(UIView *plane) {
             cap.hidden = NO;
         }
         cap.frame = CGRectInset(frameInPlane, 3.0, 4.0);
+        // Only replace the original key background colour: translucent tint
+        // over the native cap, native letter/glyph stays untouched.
         cap.backgroundColor = mergedMemberOnly ? [UIColor clearColor]
-            : (override[@"bg"] ? KSRColorFromHex(override[@"bg"])
-                               : KSRKeyColor(special, accent, col, row));
+            : [(override[@"bg"] ? KSRColorFromHex(override[@"bg"])
+                                : KSRKeyColor(special, accent, col, row))
+                  colorWithAlphaComponent:override[@"bg"] ? 0.85 : 0.62];
         cap.layer.cornerRadius = MIN(kCornerRadius, cap.frame.size.height * 0.16); // follow native keyboard key corner
         cap.layer.shadowOpacity = mergedMemberOnly ? 0.0 : 0.12;
         // Joined cap border is optional per group （可带边框可不带）.
@@ -565,7 +568,7 @@ static void KSRStyleKeyplane(UIView *plane) {
         capImage.image = keyImage;
         capImage.hidden = keyImage == nil;
         // The original letter/word stays on top of the picture.
-        label.text = [override[@"label"] length] ? override[@"label"] : glyph;
+        label.text = [override[@"label"] length] ? override[@"label"] : @"";
         label.textColor = override[@"text"] ? KSRColorFromHex(override[@"text"])
                         : (accent ? [UIColor whiteColor] : KSRSkinColor(@"text"));
         CGFloat fontSize = glyph.length <= 1 ? 22.0 : (glyph.length <= 3 ? 16.0 : 13.0);
