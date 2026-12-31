@@ -345,7 +345,7 @@ static void KSRStyleKeyplane(UIView *plane) {
     BOOL active = KSRActive();
     // Native split-image layers draw all caps/backgrounds at once; hide them
     // while our own caps are up, restore them when switched off.
-    for (NSString *ivar in @[@"_keyCaps", @"_keyBackgrounds", @"_keyBorders"]) {
+    for (NSString *ivar in @[@"_keyBackgrounds", @"_keyBorders"]) {
         @try {
             UIView *split = [plane valueForKey:ivar];
             if ([split isKindOfClass:[UIView class]]) split.alpha = active ? 0.0 : 1.0;
@@ -402,8 +402,19 @@ static void KSRStyleKeyplane(UIView *plane) {
     while (stack.count) {
         UIView *v = stack.lastObject;
         [stack removeLastObject];
-        if (keyViewClass && [v isKindOfClass:keyViewClass]) [keyViews addObject:v];
-        else if (![v isKindOfClass:[KSRDecoView class]]) [stack addObjectsFromArray:v.subviews];
+        BOOL isKey = keyViewClass && [v isKindOfClass:keyViewClass];
+        if (!isKey && v.frame.size.width > 10 && v.frame.size.height > 20 &&
+            v.frame.size.width < planeWidth * 0.65 &&
+            [NSStringFromClass([v class]) containsString:@"Key"] &&
+            [v respondsToSelector:NSSelectorFromString(@"key")]) {
+            isKey = YES; // regular 26/9 keys may use a different key-view class
+        }
+        if (isKey) [keyViews addObject:v];
+        else if (![v isKindOfClass:[KSRDecoView class]] &&
+                 ![v isKindOfClass:[UILabel class]] &&
+                 ![v isKindOfClass:[UIImageView class]]) {
+            [stack addObjectsFromArray:v.subviews];
+        }
     }
 
     // Nine-grid keys are about a third of the width; 26-key keys about a tenth.
@@ -445,7 +456,7 @@ static void KSRStyleKeyplane(UIView *plane) {
     }
 
     for (UIView *keyView in keyViews) {
-        if (CGRectIsEmpty(keyView.frame) || keyView.hidden) continue;
+        if (CGRectIsEmpty(keyView.frame)) continue; // nine-grid centre keys may be hidden split-render views
         NSString *name = nil;
         NSString *display = KSRKeyDisplayString(keyView, &name);
         NSString *glyph = KSRGlyphForName(name, display);
