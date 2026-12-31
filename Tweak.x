@@ -59,7 +59,7 @@ static UIColor *KSRKeyColor(BOOL special, BOOL accentKey, NSInteger col, NSInteg
     UIColor *accent = KSRSkinColor(@"accent");
     if (accentKey) return accent;
     if (special) return alt;
-    if (!kPatternEnabled) return key;
+    if (!kPatternEnabled) return KSRMixColors(key, accent, 0.35);
     NSInteger pattern = [kSkin[@"pattern"] integerValue];
     switch (pattern) {
         case 1: // alternating columns, softened accent
@@ -388,6 +388,15 @@ static void KSRStyleKeyplane(UIView *plane) {
     if (kBgFollowSkin) {
         KSRApplyBGImage(plane);
         KSRApplyDeco(plane);
+        // Candidate/toolbar row background syncs with keyboard background.
+        UIView *top = plane;
+        for (int i = 0; i < 3 && top.superview; i++) top = top.superview;
+        if (top != plane) {
+            top.backgroundColor = [(kCustomBgColor.length ? KSRColorFromHex(kCustomBgColor)
+                                                            : KSRSkinColor(@"bg"))
+                                      colorWithAlphaComponent:kBgAlpha];
+            KSRApplyBGImage(top);
+        }
     } else {
         KSRRemoveDeco(plane);
         UIImageView *bg = objc_getAssociatedObject(plane, kKSRBGImageKey);
@@ -628,7 +637,7 @@ static void KSRStyleKeyplane(UIView *plane) {
             tint.tag = 7795;
             tint.userInteractionEnabled = NO;
             tint.backgroundColor = [KSRKeyColor(NO, NO, idx % 10, idx / 10)
-                colorWithAlphaComponent:0.55];
+                colorWithAlphaComponent:0.75];
             tint.layer.cornerRadius = MIN(kCornerRadius, v.CGRectValue.size.height * 0.16);
             [plane addSubview:tint];
             idx++;
