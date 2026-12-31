@@ -229,7 +229,7 @@
     _preview.nineGrid = (_layoutSeg.selectedSegmentIndex == 1);
 }
 - (void)refreshApplied {
-    BOOL current = [KSRPrefString(@"skinID", @"skin01") isEqualToString:self.skin[@"id"]];
+    BOOL current = [KSRPrefString(@"skinID", @"custom") isEqualToString:self.skin[@"id"]];
     _appliedLabel.text = current ? @"✓ 当前正在使用这套皮肤" : @"";
 }
 - (void)applySkin {
@@ -336,7 +336,7 @@
     cell.textLabel.text = [NSString stringWithFormat:@"                %@", skin[@"name"]];
     cell.detailTextLabel.text = [NSString stringWithFormat:@"                %@", skin[@"category"]];
     cell.detailTextLabel.textColor = [UIColor secondaryLabelColor];
-    BOOL current = [KSRPrefString(@"skinID", @"skin01") isEqualToString:skin[@"id"]];
+    BOOL current = [KSRPrefString(@"skinID", @"custom") isEqualToString:skin[@"id"]];
     cell.accessoryType = current ? UITableViewCellAccessoryCheckmark
                                  : UITableViewCellAccessoryDisclosureIndicator;
     return cell;
@@ -1409,12 +1409,23 @@ static NSDictionary<NSString *, NSData *> *KSRUnzip(NSData *zip) {
 static NSString *KSRImportIdentity(NSString *base) {
     NSString *n = [[base lowercaseString] stringByTrimmingCharactersInSet:
         [NSCharacterSet whitespaceCharacterSet]];
+    for (NSString *suffix in @[@"@3x", @"@2x", @"@1x"]) {
+        if ([n hasSuffix:suffix]) n = [n substringToIndex:n.length - suffix.length];
+    }
     NSDictionary *aliases = @{@"delete": @"delete", @"backspace": @"delete", @"del": @"delete",
         @"shift": @"shift", @"caps": @"shift", @"space": @"space", @"spacebar": @"space",
         @"return": @"return", @"enter": @"return", @"send": @"return",
         @"globe": @"globe", @"emoji": @"emoji", @"symbols": @"symbols",
         @"symbol": @"symbols", @"123": @"123", @"abc": @"abc",
-        @"空格": @"space", @"发送": @"return", @"删除": @"delete", @"符号": @"symbols"};
+        @"空格": @"space", @"发送": @"return", @"删除": @"delete", @"符号": @"symbols",
+        // WeChat input method skin package naming, same as built-in 蓝色大肥鱼.
+        @"删除键": @"delete", @"发送键": @"return", @"大小写": @"shift",
+        @"符号键": @"symbols", @"表情": @"emoji", @"表情键": @"emoji",
+        @"中英文": @"globe", @"中英文按键": @"globe", @"眼睛空格": @"space",
+        @"1空格": @"space", @"1删除": @"delete", @"1发送": @"return",
+        @"1大小写": @"shift", @"1符号": @"symbols", @"1表情": @"emoji",
+        @"1中英文": @"globe", @"1中英文按键": @"globe", @"1数字": @"123",
+        @"数字": @"123", @"001": @"space"};
     if (aliases[n]) return aliases[n];
     if (n.length == 1) return [n uppercaseString];
     return nil;
@@ -1460,7 +1471,7 @@ static NSString *KSRDownscaledBase64(NSData *data, CGFloat maxSide) {
     hint.font = [UIFont systemFontOfSize:14];
     hint.textColor = [UIColor secondaryLabelColor];
     hint.text = @"导入 .zip 皮肤包，系统键盘和微信输入法都能用。\n\n"
-        @"包里可以放：skin.json（名称和配色）、background.png（键盘背景图）、"
+        @"支持微信输入法皮肤包（style.ini + 空格/删除键/大小写/发送键等命名图片），和内置主题一样导入。\n包里也可以放：skin.json（名称和配色）、background.png（键盘背景图）、"
         @"以及按按键命名的图片（Q.png、A.png、2.png、space.png、delete.png、发送.png…），"
         @"放进 26/ 或 9/ 文件夹就只作用于对应布局。没有 skin.json 也能导入，"
         @"会用压缩包文件名作皮肤名。";
@@ -1557,6 +1568,31 @@ static NSString *KSRDownscaledBase64(NSData *data, CGFloat maxSide) {
             }
             continue;
         }
+        if ([[lower lastPathComponent] isEqualToString:@"style.ini"]) {
+            // WeChat skin style.ini, same colours as built-in theme import.
+            NSString *ini = [[NSString alloc] initWithData:files[path]
+                                                  encoding:NSUTF8StringEncoding];
+            NSString *section = @"";
+            for (NSString *rawLine in [ini componentsSeparatedByString:@"\n"]) {
+                NSString *line = [rawLine stringByTrimmingCharactersInSet:
+                    [NSCharacterSet whitespaceAndNewlineCharacterSet]];
+                if ([line hasPrefix:@"["]) { section = line; continue; }
+                NSArray<NSString *> *kv = [line componentsSeparatedByString:@"="];
+                if (kv.count < 2) continue;
+                NSString *value = [[kv[1] componentsSeparatedByString:@","].firstObject
+                    stringByReplacingOccurrencesOfString:@"#" withString:@""];
+                if (value.length > 6) value = [value substringToIndex:6];
+                if ([section isEqualToString:@"[STYLE_NORMAL]"]) {
+                    if ([kv[0] isEqualToString:@"BG"]) skin[@"key"] = value;
+                    else if ([kv[0] isEqualToString:@"HLBG"]) skin[@"accent"] = value;
+                    else if ([kv[0] isEqualToString:@"TINT"]) skin[@"text"] = value;
+                } else if ([section isEqualToString:@"[STYLE_GRAY]"] &&
+                           [kv[0] isEqualToString:@"BG"]) {
+                    skin[@"alt"] = value;
+                }
+            }
+            continue;
+        }
         if (![@[@"png", @"jpg", @"jpeg", @"webp"] containsObject:ext]) continue;
         NSArray<NSString *> *parts = [path pathComponents];
         NSString *layout = nil;
@@ -1629,7 +1665,7 @@ static NSString *KSRDownscaledBase64(NSData *data, CGFloat maxSide) {
     [imported removeObjectAtIndex:indexPath.row];
     KSRSetPrefValue(@"importedSkins", imported);
     if ([KSRPrefString(@"skinID", @"") isEqualToString:skin[@"id"]]) {
-        KSRSetPrefValue(@"skinID", @"skin01");
+        KSRSetPrefValue(@"skinID", @"custom");
     }
     [tableView reloadData];
 }
