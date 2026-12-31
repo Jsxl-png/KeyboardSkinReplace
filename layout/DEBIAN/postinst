@@ -1,0 +1,20 @@
+#!/bin/sh
+# Make sure PreferenceLoader (running as mobile) can read the settings
+# entry and bundle even if an older package left restrictive modes behind,
+# then restart Settings so the entry list is rebuilt.
+for base in /var/jb ""; do
+	entry="$base/Library/PreferenceLoader/Preferences/KeyboardSkinReplacePreferences.plist"
+	bundle="$base/Library/PreferenceBundles/KeyboardSkinReplacePreferences.bundle"
+	dylib="$base/Library/MobileSubstrate/DynamicLibraries/KeyboardSkinReplace.dylib"
+	filter="$base/Library/MobileSubstrate/DynamicLibraries/KeyboardSkinReplace.plist"
+	[ -f "$entry" ] && chmod 644 "$entry"
+	if [ -d "$bundle" ]; then
+		chmod 755 "$bundle"
+		chmod 755 "$bundle/KeyboardSkinReplacePreferences" 2>/dev/null
+		chmod 644 "$bundle"/*.plist "$bundle"/*.png 2>/dev/null
+	fi
+	[ -f "$dylib" ] && chmod 755 "$dylib"
+	[ -f "$filter" ] && chmod 644 "$filter"
+done
+killall -9 Preferences >/dev/null 2>&1 || true
+exit 0

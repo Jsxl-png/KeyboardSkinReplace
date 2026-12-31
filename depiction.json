@@ -1,0 +1,16 @@
+{
+  "minVersion": "0.4",
+  "headerImage": "https://raw.githubusercontent.com/Jsxl-png/KeyboardSkinReplace/main/assets/keyboard.png",
+  "tintColor": "#F28BA8",
+  "tabs": [
+    {
+      "tabname": "详情",
+      "views": [
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "给**系统自带键盘**和**微信输入法**换皮肤。\n\n- 内置 **64 套皮肤**：奶油 / 清新 / 梦幻 / 国风 / 深色 / 简约，带搜索、26键/九宫格预览、一键应用\n- **自定义皮肤**：背景、键帽、功能键、发送键、文字颜色自选，花纹与背景图案可选\n- 系统键盘与微信输入法可分别开关，键帽圆角、背景不透明度可调\n- 修改后立即生效，无需注销\n\n适配 iOS 15.0 - 17.3.1 全设备全型号，支持无根（rootless）和隐根（roothide）。\n\n作者：Pgg"
+        }
+      ]
+    }
+  ]
+}
