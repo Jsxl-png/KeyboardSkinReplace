@@ -512,7 +512,8 @@
 - (void)viewDidLoad {
     [super viewDidLoad];
     self.view.tintColor = [UIColor colorWithRed:0.02 green:0.62 blue:0.47 alpha:1.0];
-    CGFloat width = self.view.bounds.size.width;
+    CGFloat width = self.table.bounds.size.width;
+    if (width < 100) width = [UIScreen mainScreen].bounds.size.width;
     UIView *header = [[UIView alloc] initWithFrame:CGRectMake(0, 0, width, 232)];
     header.autoresizingMask = UIViewAutoresizingFlexibleWidth;
 
@@ -555,14 +556,14 @@
     [card addSubview:_avatarView];
     [self refreshAvatar];
 
-    UILabel *title = [[UILabel alloc] initWithFrame:CGRectMake(94, 22, width - 142, 30)];
+    UILabel *title = [[UILabel alloc] initWithFrame:CGRectMake(94, 22, width - 174, 30)];
     title.autoresizingMask = UIViewAutoresizingFlexibleWidth;
     title.text = @"键盘皮肤替换";
     title.font = [UIFont boldSystemFontOfSize:24];
     title.textColor = [UIColor whiteColor];
     [card addSubview:title];
 
-    UILabel *subtitle = [[UILabel alloc] initWithFrame:CGRectMake(94, 54, width - 142, 20)];
+    UILabel *subtitle = [[UILabel alloc] initWithFrame:CGRectMake(94, 54, width - 174, 20)];
     subtitle.autoresizingMask = UIViewAutoresizingFlexibleWidth;
     subtitle.text = @"作者 Pgg · 系统键盘 + 微信输入法";
     subtitle.font = [UIFont systemFontOfSize:13];
@@ -744,6 +745,7 @@ static NSArray<NSArray<NSArray *> *> *KSRKeyRows(NSString *layout) {
 
     CGFloat y = 210;
     CGFloat width = self.view.bounds.size.width;
+    if (width < 100) width = [UIScreen mainScreen].bounds.size.width;
     _labelField = [[UITextField alloc] initWithFrame:CGRectMake(0, 0, 150, 36)];
     _labelField.text = override[@"label"] ?: @"";
     _labelField.placeholder = self.defaultLabel;
@@ -941,6 +943,7 @@ static NSArray<NSArray<NSArray *> *> *KSRKeyRows(NSString *layout) {
     for (UIView *sub in [_scroll.subviews copy]) [sub removeFromSuperview];
     NSDictionary *skin = KSRCurrentSkin();
     CGFloat width = self.view.bounds.size.width;
+    if (width < 100) width = [UIScreen mainScreen].bounds.size.width;
     UILabel *hint = [[UILabel alloc] initWithFrame:CGRectMake(20, 14, width - 40, 44)];
     hint.autoresizingMask = UIViewAutoresizingFlexibleWidth;
     hint.numberOfLines = 2;
@@ -1450,6 +1453,7 @@ static NSString *KSRDownscaledBase64(NSData *data, CGFloat maxSide) {
     self.view.backgroundColor = [UIColor systemGroupedBackgroundColor];
 
     CGFloat width = self.view.bounds.size.width;
+    if (width < 100) width = [UIScreen mainScreen].bounds.size.width;
     UILabel *hint = [[UILabel alloc] initWithFrame:CGRectMake(20, 100, width - 40, 110)];
     hint.autoresizingMask = UIViewAutoresizingFlexibleWidth;
     hint.numberOfLines = 0;

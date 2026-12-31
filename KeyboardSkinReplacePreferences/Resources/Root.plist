@@ -20,7 +20,7 @@
 			<key>defaults</key>
 			<string>com.pgg.keyboardskinreplace</string>
 			<key>icon</key>
-			<string>row-power@3x.png</string>
+			<string>row-power.png</string>
 			<key>key</key>
 			<string>enabled</string>
 			<key>label</key>
@@ -32,7 +32,7 @@
 			<key>detail</key>
 			<string>KSRSkinListController</string>
 			<key>icon</key>
-			<string>row-skin@3x.png</string>
+			<string>row-skin.png</string>
 			<key>isController</key>
 			<true/>
 			<key>label</key>
@@ -44,7 +44,7 @@
 			<key>detail</key>
 			<string>KSRImportController</string>
 			<key>icon</key>
-			<string>row-import@3x.png</string>
+			<string>row-import.png</string>
 			<key>isController</key>
 			<true/>
 			<key>label</key>
@@ -68,7 +68,7 @@
 			<key>defaults</key>
 			<string>com.pgg.keyboardskinreplace</string>
 			<key>icon</key>
-			<string>row-system@3x.png</string>
+			<string>row-system.png</string>
 			<key>key</key>
 			<string>systemKeyboard</string>
 			<key>label</key>
@@ -84,7 +84,7 @@
 			<key>defaults</key>
 			<string>com.pgg.keyboardskinreplace</string>
 			<key>icon</key>
-			<string>row-wechat@3x.png</string>
+			<string>row-wechat.png</string>
 			<key>key</key>
 			<string>wechatKeyboard</string>
 			<key>label</key>
@@ -102,7 +102,7 @@
 			<key>detail</key>
 			<string>KSRCustomController</string>
 			<key>icon</key>
-			<string>row-color@3x.png</string>
+			<string>row-color.png</string>
 			<key>isController</key>
 			<true/>
 			<key>label</key>
@@ -114,7 +114,7 @@
 			<key>detail</key>
 			<string>KSRKeyCustom26Controller</string>
 			<key>icon</key>
-			<string>row-26@3x.png</string>
+			<string>row-26.png</string>
 			<key>isController</key>
 			<true/>
 			<key>label</key>
@@ -126,7 +126,7 @@
 			<key>detail</key>
 			<string>KSRKeyCustom9Controller</string>
 			<key>icon</key>
-			<string>row-9@3x.png</string>
+			<string>row-9.png</string>
 			<key>isController</key>
 			<true/>
 			<key>label</key>
@@ -138,7 +138,7 @@
 			<key>detail</key>
 			<string>KSRKeyCustomNumController</string>
 			<key>icon</key>
-			<string>row-num@3x.png</string>
+			<string>row-num.png</string>
 			<key>isController</key>
 			<true/>
 			<key>label</key>
@@ -150,7 +150,7 @@
 			<key>detail</key>
 			<string>KSRKeyCustomSymController</string>
 			<key>icon</key>
-			<string>row-sym@3x.png</string>
+			<string>row-sym.png</string>
 			<key>isController</key>
 			<true/>
 			<key>label</key>
@@ -166,7 +166,7 @@
 			<key>defaults</key>
 			<string>com.pgg.keyboardskinreplace</string>
 			<key>icon</key>
-			<string>row-pattern@3x.png</string>
+			<string>row-pattern.png</string>
 			<key>key</key>
 			<string>patternEnabled</string>
 			<key>label</key>
@@ -182,7 +182,7 @@
 			<key>defaults</key>
 			<string>com.pgg.keyboardskinreplace</string>
 			<key>icon</key>
-			<string>row-radius@3x.png</string>
+			<string>row-radius.png</string>
 			<key>key</key>
 			<string>cornerRadius</string>
 			<key>label</key>
@@ -204,7 +204,7 @@
 			<key>defaults</key>
 			<string>com.pgg.keyboardskinreplace</string>
 			<key>icon</key>
-			<string>row-pattern@3x.png</string>
+			<string>row-pattern.png</string>
 			<key>key</key>
 			<string>bgFollowSkin</string>
 			<key>label</key>
@@ -216,7 +216,7 @@
 			<key>detail</key>
 			<string>KSRBgColorController</string>
 			<key>icon</key>
-			<string>row-color@3x.png</string>
+			<string>row-color.png</string>
 			<key>isController</key>
 			<true/>
 			<key>label</key>
@@ -232,7 +232,7 @@
 			<key>defaults</key>
 			<string>com.pgg.keyboardskinreplace</string>
 			<key>icon</key>
-			<string>row-alpha@3x.png</string>
+			<string>row-alpha.png</string>
 			<key>key</key>
 			<string>bgAlpha</string>
 			<key>label</key>
@@ -262,7 +262,7 @@
 			<key>defaults</key>
 			<string>com.pgg.keyboardskinreplace</string>
 			<key>icon</key>
-			<string>row-try@3x.png</string>
+			<string>row-try.png</string>
 			<key>key</key>
 			<string>tryText</string>
 			<key>label</key>

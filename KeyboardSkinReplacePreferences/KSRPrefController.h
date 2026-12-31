@@ -1,25 +1,26 @@
+#import <Preferences/PSViewController.h>
 #import <Preferences/PSListController.h>
 
 @interface KSRPrefController : PSListController
 @end
 
-@interface KSRSkinListController : UIViewController
+@interface KSRSkinListController : PSViewController
 @end
 
-@interface KSRCustomController : UIViewController
+@interface KSRCustomController : PSViewController
 @end
 
-@interface KSRKeyCustom26Controller : UIViewController
+@interface KSRKeyCustom26Controller : PSViewController
 @end
 
-@interface KSRKeyCustom9Controller : UIViewController
+@interface KSRKeyCustom9Controller : PSViewController
 @end
-@interface KSRKeyCustomNumController : UIViewController
+@interface KSRKeyCustomNumController : PSViewController
 @end
-@interface KSRKeyCustomSymController : UIViewController
+@interface KSRKeyCustomSymController : PSViewController
 @end
 
-@interface KSRImportController : UIViewController
+@interface KSRImportController : PSViewController
 @end
-@interface KSRBgColorController : UIViewController
+@interface KSRBgColorController : PSViewController
 @end
