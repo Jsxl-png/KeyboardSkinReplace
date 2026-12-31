@@ -542,7 +542,7 @@ static void KSRStyleKeyplane(UIView *plane) {
         cap.backgroundColor = mergedMemberOnly ? [UIColor clearColor]
             : (override[@"bg"] ? KSRColorFromHex(override[@"bg"])
                                : KSRKeyColor(special, accent, col, row));
-        cap.layer.cornerRadius = kCornerRadius;
+        cap.layer.cornerRadius = MIN(kCornerRadius, cap.frame.size.height * 0.16); // follow native keyboard key corner
         cap.layer.shadowOpacity = mergedMemberOnly ? 0.0 : 0.12;
         // Joined cap border is optional per group （可带边框可不带）.
         if (mergedGroup && !mergedMemberOnly && [mergedGroup[@"border"] boolValue]) {
@@ -561,7 +561,7 @@ static void KSRStyleKeyplane(UIView *plane) {
         UIImageView *capImage = (UIImageView *)[cap viewWithTag:7789];
         UIImage *keyImage = mergedMemberOnly ? nil : KSRImageFromOverride(override);
         capImage.frame = cap.bounds;
-        capImage.layer.cornerRadius = kCornerRadius;
+        capImage.layer.cornerRadius = cap.layer.cornerRadius;
         capImage.image = keyImage;
         capImage.hidden = keyImage == nil;
         // The original letter/word stays on top of the picture.
@@ -637,7 +637,7 @@ static void KSRRestoreOriginal(UIView *view) {
 static BOOL KSRViewLooksLikeKey(UIView *view, CGFloat rootWidth) {
     CGRect f = view.frame;
     if (f.size.width < 24 || f.size.width > rootWidth * 0.85) return NO;
-    if (f.size.height < 28 || f.size.height > 84) return NO;
+    if (f.size.height < 24 || f.size.height > 130) return NO;
     if ([view isKindOfClass:[UIButton class]]) return YES;
     // Custom key views: solid background + a label or image inside.
     BOOL hasContent = NO;
@@ -648,13 +648,8 @@ static BOOL KSRViewLooksLikeKey(UIView *view, CGFloat rootWidth) {
         }
     }
     if (!hasContent) return NO;
-    UIColor *bg = view.backgroundColor;
-    if (bg) {
-        CGFloat a = 0;
-        [bg getRed:NULL green:NULL blue:NULL alpha:&a];
-        if (a > 0.05) return YES;
-    }
-    return view.layer.cornerRadius > 2.0;
+    // WeChat key views may have clear/pattern backgrounds; content is enough.
+    return YES;
 }
 
 static NSString *KSRButtonTitle(UIView *view) {
@@ -792,9 +787,11 @@ static void KSRStyleWeChatRoot(UIView *root) {
                     override = merged;
                 }
             }
+            view.hidden = NO;
+            view.alpha = 1.0;
             view.backgroundColor = override[@"bg"] ? KSRColorFromHex(override[@"bg"])
                                                    : KSRKeyColor(special, accent, col, row);
-            view.layer.cornerRadius = kCornerRadius;
+            view.layer.cornerRadius = MIN(kCornerRadius, view.frame.size.height * 0.16);
             view.layer.masksToBounds = YES;
             UIColor *textColor = override[@"text"] ? KSRColorFromHex(override[@"text"])
                                : (accent ? [UIColor whiteColor] : KSRSkinColor(@"text"));
@@ -865,13 +862,7 @@ static void KSRScan(void) {
                 // The keyboard extension's window hosts the keyboard view;
                 // style its largest subview so the deco pattern is visible.
                 if (window.bounds.size.height > 120) {
-                    UIView *root = window;
-                    CGFloat best = 0;
-                    for (UIView *sub in window.subviews) {
-                        CGFloat area = sub.bounds.size.width * sub.bounds.size.height;
-                        if (area > best) { best = area; root = sub; }
-                    }
-                    KSRStyleWeChatRoot(root);
+                    KSRStyleWeChatRoot(window);
                 }
                 continue;
             }
