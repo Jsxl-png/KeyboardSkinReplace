@@ -20,6 +20,7 @@ static BOOL kWeChatEnabled = YES;
 static BOOL kPatternEnabled = YES;
 static double kCornerRadius = 8.0;
 static double kBgAlpha = 1.0;
+static BOOL kBgFollowSkin = NO;
 static NSDictionary *kSkin = nil;
 static BOOL kIsWeChatProcess = NO;
 static NSTimer *kScanTimer = nil;
@@ -31,6 +32,7 @@ static void KSRLoadPrefs(void) {
     kPatternEnabled = KSRPrefBool(@"patternEnabled", YES);
     kCornerRadius = KSRPrefDouble(@"cornerRadius", 8.0);
     kBgAlpha = KSRPrefDouble(@"bgAlpha", 1.0);
+    kBgFollowSkin = KSRPrefBool(@"bgFollowSkin", NO);
     kSkin = KSRCurrentSkin();
 }
 
@@ -361,7 +363,10 @@ static void KSRStyleKeyplane(UIView *plane) {
         return;
     }
 
-    plane.backgroundColor = [KSRSkinColor(@"bg") colorWithAlphaComponent:kBgAlpha];
+    // Whole-keyboard background stays the default colour unless the user
+    // turns on 键盘背景跟随皮肤.
+    plane.backgroundColor = kBgFollowSkin
+        ? [KSRSkinColor(@"bg") colorWithAlphaComponent:kBgAlpha] : nil;
     // Backdrop ancestors (blur container) get the same colour so no native
     // grey frame shows around the keyplane.
     UIView *ancestor = plane.superview;
@@ -369,11 +374,19 @@ static void KSRStyleKeyplane(UIView *plane) {
         NSString *cls = NSStringFromClass([ancestor class]);
         if ([cls containsString:@"Keyboard"] || [cls containsString:@"Backdrop"] ||
             [cls containsString:@"InputView"] || [cls containsString:@"Peripheral"]) {
-            ancestor.backgroundColor = [KSRSkinColor(@"bg") colorWithAlphaComponent:kBgAlpha];
+            ancestor.backgroundColor = kBgFollowSkin
+                ? [KSRSkinColor(@"bg") colorWithAlphaComponent:kBgAlpha] : nil;
         }
     }
-    KSRApplyBGImage(plane);
-    KSRApplyDeco(plane);
+    if (kBgFollowSkin) {
+        KSRApplyBGImage(plane);
+        KSRApplyDeco(plane);
+    } else {
+        KSRRemoveDeco(plane);
+        UIImageView *bg = objc_getAssociatedObject(plane, kKSRBGImageKey);
+        [bg removeFromSuperview];
+        objc_setAssociatedObject(plane, kKSRBGImageKey, nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    }
 
     CGFloat planeWidth = plane.bounds.size.width ?: [UIScreen mainScreen].bounds.size.width;
     Class keyViewClass = NSClassFromString(@"UIKBKeyView");
@@ -684,7 +697,9 @@ static void KSRStyleWeChatRoot(UIView *root) {
             // Keyboard background / toolbar / candidate bar containers.
             if (view.backgroundColor || view == root) {
                 KSRRememberOriginal(view);
-                view.backgroundColor = [KSRSkinColor(@"bg") colorWithAlphaComponent:kBgAlpha];
+                if (kBgFollowSkin) {
+                    view.backgroundColor = [KSRSkinColor(@"bg") colorWithAlphaComponent:kBgAlpha];
+                }
             }
             continue;
         }
@@ -807,7 +822,7 @@ static void KSRStyleWeChatRoot(UIView *root) {
             [(UILabel *)view setTextColor:KSRSkinColor(@"text")];
         }
     }
-    if (active) {
+    if (active && kBgFollowSkin) {
         KSRApplyBGImage(root);
         KSRApplyDeco(root);
     } else {

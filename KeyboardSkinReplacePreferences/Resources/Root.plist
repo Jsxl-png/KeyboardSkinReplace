@@ -198,6 +198,22 @@
 			<key>PostNotification</key>
 			<string>com.pgg.keyboardskinreplace.prefsChanged</string>
 			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>default</key>
+			<false/>
+			<key>defaults</key>
+			<string>com.pgg.keyboardskinreplace</string>
+			<key>icon</key>
+			<string>row-pattern@3x.png</string>
+			<key>key</key>
+			<string>bgFollowSkin</string>
+			<key>label</key>
+			<string>键盘背景跟随皮肤（默认关＝系统默认背景色）</string>
+		</dict>
+		<dict>
+			<key>PostNotification</key>
+			<string>com.pgg.keyboardskinreplace.prefsChanged</string>
+			<key>cell</key>
 			<string>PSSliderCell</string>
 			<key>default</key>
 			<real>1.0</real>
