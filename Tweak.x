@@ -389,12 +389,14 @@ static void KSRStyleKeyplane(UIView *plane) {
         KSRApplyBGImage(plane);
         KSRApplyDeco(plane);
         // Candidate/toolbar row background syncs with keyboard background.
+        // Only the keyboard container (candidate row + keys), never window.
         for (UIView *anc = plane.superview; anc; anc = anc.superview) {
+            if ([anc isKindOfClass:[UIWindow class]]) break;
+            if (anc.bounds.size.height > plane.bounds.size.height + 90) break;
             anc.backgroundColor = [(kCustomBgColor.length ? KSRColorFromHex(kCustomBgColor)
                                                             : KSRSkinColor(@"bg"))
                                       colorWithAlphaComponent:kBgAlpha];
             KSRApplyBGImage(anc);
-            if ([anc isKindOfClass:[UIWindow class]]) break;
         }
     } else {
         KSRRemoveDeco(plane);
