@@ -1242,6 +1242,57 @@ static NSArray<NSArray<NSArray *> *> *KSRKeyRows(NSString *layout) {
 }
 @end
 
+
+@implementation KSRBgColorController {
+    UIColorWell *_well;
+    UILabel *_status;
+}
+- (void)viewDidLoad {
+    [super viewDidLoad];
+    self.title = @"键盘背景颜色";
+    self.view.backgroundColor = [UIColor systemGroupedBackgroundColor];
+    UILabel *hint = [[UILabel alloc] initWithFrame:CGRectMake(20, 110, 350, 70)];
+    hint.numberOfLines = 3;
+    hint.text = @"选整个键盘的背景色。保存后自动打开「键盘背景跟随皮肤」；点清除则回到皮肤背景色。";
+    hint.textColor = [UIColor secondaryLabelColor];
+    [self.view addSubview:hint];
+    _well = [[UIColorWell alloc] initWithFrame:CGRectMake(20, 200, 140, 64)];
+    NSString *hex = KSRPrefString(@"customBgColor", @"");
+    _well.selectedColor = hex.length ? KSRColorFromHex(hex)
+                                     : KSRColorFromHex(KSRCurrentSkin()[@"bg"]);
+    _well.supportsAlpha = NO;
+    [self.view addSubview:_well];
+    _status = [[UILabel alloc] initWithFrame:CGRectMake(20, 290, 350, 30)];
+    _status.textColor = [UIColor secondaryLabelColor];
+    [self.view addSubview:_status];
+    UIButton *save = [UIButton buttonWithType:UIButtonTypeSystem];
+    save.frame = CGRectMake(20, 340, 350, 54);
+    save.backgroundColor = [UIColor colorWithRed:0.02 green:0.62 blue:0.47 alpha:1.0];
+    save.layer.cornerRadius = 14;
+    [save setTitle:@"保存背景色" forState:UIControlStateNormal];
+    [save setTitleColor:[UIColor whiteColor] forState:UIControlStateNormal];
+    save.titleLabel.font = [UIFont boldSystemFontOfSize:17];
+    [save addTarget:self action:@selector(saveColor) forControlEvents:UIControlEventTouchUpInside];
+    [self.view addSubview:save];
+    UIButton *clear = [UIButton buttonWithType:UIButtonTypeSystem];
+    clear.frame = CGRectMake(20, 410, 350, 54);
+    clear.backgroundColor = [UIColor secondarySystemGroupedBackgroundColor];
+    clear.layer.cornerRadius = 14;
+    [clear setTitle:@"清除自定义（用皮肤背景色）" forState:UIControlStateNormal];
+    [clear addTarget:self action:@selector(clearColor) forControlEvents:UIControlEventTouchUpInside];
+    [self.view addSubview:clear];
+}
+- (void)saveColor {
+    KSRSetPrefValue(@"customBgColor", KSRHexFromColor(_well.selectedColor));
+    KSRSetPrefValue(@"bgFollowSkin", @YES);
+    _status.text = @"✓ 已保存，键盘背景立即变色";
+}
+- (void)clearColor {
+    KSRSetPrefValue(@"customBgColor", @"");
+    _status.text = @"✓ 已清除，回到皮肤背景色";
+}
+@end
+
 #pragma mark - Import skin packages (.zip)
 
 #import <zlib.h>

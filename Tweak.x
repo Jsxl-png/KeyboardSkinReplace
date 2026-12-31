@@ -21,6 +21,7 @@ static BOOL kPatternEnabled = YES;
 static double kCornerRadius = 8.0;
 static double kBgAlpha = 1.0;
 static BOOL kBgFollowSkin = NO;
+static NSString *kCustomBgColor = nil;
 static NSDictionary *kSkin = nil;
 static BOOL kIsWeChatProcess = NO;
 static NSTimer *kScanTimer = nil;
@@ -33,6 +34,7 @@ static void KSRLoadPrefs(void) {
     kCornerRadius = KSRPrefDouble(@"cornerRadius", 8.0);
     kBgAlpha = KSRPrefDouble(@"bgAlpha", 1.0);
     kBgFollowSkin = KSRPrefBool(@"bgFollowSkin", NO);
+    kCustomBgColor = KSRPrefString(@"customBgColor", @"");
     kSkin = KSRCurrentSkin();
 }
 
@@ -366,7 +368,8 @@ static void KSRStyleKeyplane(UIView *plane) {
     // Whole-keyboard background stays the default colour unless the user
     // turns on 键盘背景跟随皮肤.
     plane.backgroundColor = kBgFollowSkin
-        ? [KSRSkinColor(@"bg") colorWithAlphaComponent:kBgAlpha] : nil;
+        ? [(kCustomBgColor.length ? KSRColorFromHex(kCustomBgColor) : KSRSkinColor(@"bg"))
+              colorWithAlphaComponent:kBgAlpha] : nil;
     // Backdrop ancestors (blur container) get the same colour so no native
     // grey frame shows around the keyplane.
     UIView *ancestor = plane.superview;
@@ -375,7 +378,8 @@ static void KSRStyleKeyplane(UIView *plane) {
         if ([cls containsString:@"Keyboard"] || [cls containsString:@"Backdrop"] ||
             [cls containsString:@"InputView"] || [cls containsString:@"Peripheral"]) {
             ancestor.backgroundColor = kBgFollowSkin
-                ? [KSRSkinColor(@"bg") colorWithAlphaComponent:kBgAlpha] : nil;
+                ? [(kCustomBgColor.length ? KSRColorFromHex(kCustomBgColor) : KSRSkinColor(@"bg"))
+                      colorWithAlphaComponent:kBgAlpha] : nil;
         }
     }
     if (kBgFollowSkin) {
@@ -698,7 +702,9 @@ static void KSRStyleWeChatRoot(UIView *root) {
             if (view.backgroundColor || view == root) {
                 KSRRememberOriginal(view);
                 if (kBgFollowSkin) {
-                    view.backgroundColor = [KSRSkinColor(@"bg") colorWithAlphaComponent:kBgAlpha];
+                    view.backgroundColor = [(kCustomBgColor.length ? KSRColorFromHex(kCustomBgColor)
+                                                                   : KSRSkinColor(@"bg"))
+                                               colorWithAlphaComponent:kBgAlpha];
                 }
             }
             continue;

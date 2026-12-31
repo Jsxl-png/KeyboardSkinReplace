@@ -211,6 +211,18 @@
 			<string>键盘背景跟随皮肤（默认关＝系统默认背景色）</string>
 		</dict>
 		<dict>
+			<key>cell</key>
+			<string>PSLinkCell</string>
+			<key>detail</key>
+			<string>KSRBgColorController</string>
+			<key>icon</key>
+			<string>row-color@3x.png</string>
+			<key>isController</key>
+			<true/>
+			<key>label</key>
+			<string>🎨 键盘背景颜色自定义</string>
+		</dict>
+		<dict>
 			<key>PostNotification</key>
 			<string>com.pgg.keyboardskinreplace.prefsChanged</string>
 			<key>cell</key>

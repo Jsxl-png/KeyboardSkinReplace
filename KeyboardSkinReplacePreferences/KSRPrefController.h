@@ -21,3 +21,5 @@
 
 @interface KSRImportController : UIViewController
 @end
+@interface KSRBgColorController : UIViewController
+@end
