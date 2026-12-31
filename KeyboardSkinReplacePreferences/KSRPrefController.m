@@ -1607,7 +1607,15 @@ static NSString *KSRDownscaledBase64(NSData *data, CGFloat maxSide) {
             continue;
         }
         NSString *identity = KSRImportIdentity(base);
-        if (!identity) continue;
+        // Keep every package image by its original name, identical to built-in.
+        NSString *rawName = base;
+        for (NSString *suffix in @[@"@3x", @"@2x", @"@1x"]) {
+            if ([rawName hasSuffix:suffix])
+                rawName = [rawName substringToIndex:rawName.length - suffix.length];
+        }
+        NSString *rawB64 = KSRDownscaledBase64(files[path], 200);
+        if (rawB64 && !keyImages[rawName]) keyImages[rawName] = rawB64;
+        if (!identity) { imageCount++; continue; }
         NSString *b64 = KSRDownscaledBase64(files[path], 200);
         if (!b64) continue;
         keyImages[layout ? [NSString stringWithFormat:@"%@:%@", layout, identity]
