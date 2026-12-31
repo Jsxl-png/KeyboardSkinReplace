@@ -1,0 +1,126 @@
+name: Build deb (rootless + roothide)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  VERSION: 1.0.0
+
+jobs:
+  build:
+    runs-on: macos-15-intel
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # First upload arrives as a zip (web upload); unpack it so the full
+      # source, including the keyboard icon PNGs, lands in the repository.
+      - name: Unpack push package if present
+        run: |
+          if [ -f keyboard-skin-replace-push.zip ]; then
+            unzip -o keyboard-skin-replace-push.zip
+            rm keyboard-skin-replace-push.zip
+          fi
+          ls -la
+
+      # PreferenceLoader and ElleKit run as the mobile user: every directory
+      # must be traversable (755) and every resource readable (644), or the
+      # Settings entry and the tweak injection silently never load.
+      - name: Normalize file permissions
+        run: |
+          find layout KeyboardSkinReplacePreferences assets -type d -exec chmod 755 {} +
+          find layout KeyboardSkinReplacePreferences assets -type f -exec chmod 644 {} +
+          chmod 755 assets/generate_icon.py
+          chmod 755 layout/DEBIAN/postinst
+
+      - name: Generate keyboard icon
+        run: |
+          python3 -m pip install --quiet --break-system-packages pillow || python3 -m pip install --quiet pillow
+          python3 assets/generate_icon.py
+          ls -la assets KeyboardSkinReplacePreferences/Resources
+
+      # Intel runners have no Homebrew bottles for these tools and compile
+      # them from source (~26 min, and openssl linking can fail). Theos only
+      # needs ldid (it packages with its own dm.pl, and macOS make is fine),
+      # so fetch the prebuilt ldid binary instead.
+      - name: Install ldid (prebuilt)
+        run: |
+          mkdir -p "$HOME/bin"
+          if [ "$(uname -m)" = "arm64" ]; then asset=ldid_macosx_arm64; else asset=ldid_macosx_x86_64; fi
+          curl -fsSL "https://github.com/ProcursusTeam/ldid/releases/download/v2.1.5-procursus7/$asset" -o "$HOME/bin/ldid"
+          chmod +x "$HOME/bin/ldid"
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+          "$HOME/bin/ldid" -V || true
+
+      - name: Install roothide Theos + iOS 16.5 SDK
+        run: |
+          git clone --depth 1 --recursive https://github.com/roothide/theos.git "$HOME/theos"
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/theos/sdks.git "$HOME/sdks"
+          git -C "$HOME/sdks" sparse-checkout set iPhoneOS16.5.sdk
+          mkdir -p "$HOME/theos/sdks"
+          cp -R "$HOME/sdks/iPhoneOS16.5.sdk" "$HOME/theos/sdks/"
+          ls "$HOME/theos/sdks"
+
+      - name: Build rootless （无根） + roothide （隐根）
+        run: |
+          export THEOS="$HOME/theos"
+          mkdir -p dist
+          make clean package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=rootless
+          cp packages/*_iphoneos-arm64.deb "dist/KeyboardSkinReplace-${VERSION}-rootless.deb"
+          make clean package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=roothide
+          cp packages/*_iphoneos-arm64e.deb "dist/KeyboardSkinReplace-${VERSION}-roothide.deb"
+          ls -la dist packages
+
+      - name: Verify packages
+        run: |
+          ls -lh dist/
+          file dist/*.deb
+          test -s "dist/KeyboardSkinReplace-${VERSION}-rootless.deb"
+          test -s "dist/KeyboardSkinReplace-${VERSION}-roothide.deb"
+
+      - name: Upload debs
+        uses: actions/upload-artifact@v4
+        with:
+          name: KeyboardSkinReplace-debs
+          path: dist/*.deb
+          if-no-files-found: error
+
+      - name: Commit unpacked source and generated icon back to the repo
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # The Actions token cannot update workflow files; keep the
+          # committed workflow and commit back only source/icon/zip removal.
+          git checkout -- .github/workflows/build.yml
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Source and icon already up to date."
+          else
+            git commit -m "Add source and generated keyboard icon [skip ci]"
+            git push
+          fi
+
+      - name: Publish release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes="键盘皮肤替换 ${VERSION}，作者 Pgg。适配 iOS 15.0-17.3.1 全设备全型号。无根越狱装 rootless 包，隐根越狱装 roothide 包。装好后在「设置 → 键盘皮肤替换」点「选择皮肤」从 64 套内置皮肤里挑一套应用，系统键盘和微信输入法立即换上，无需注销。"
+          if gh release view "v${VERSION}" >/dev/null 2>&1; then
+            gh release upload "v${VERSION}" dist/*.deb --clobber
+          else
+            gh release create "v${VERSION}" dist/*.deb \
+              --title "键盘皮肤替换 ${VERSION}" \
+              --notes "$notes"
+          fi
