@@ -220,7 +220,7 @@
 			<key>isController</key>
 			<true/>
 			<key>label</key>
-			<string>🎨 键盘背景颜色自定义</string>
+			<string>🎨 键盘背景颜色/图片自定义</string>
 		</dict>
 		<dict>
 			<key>PostNotification</key>

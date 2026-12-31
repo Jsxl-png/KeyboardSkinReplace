@@ -1243,17 +1243,19 @@ static NSArray<NSArray<NSArray *> *> *KSRKeyRows(NSString *layout) {
 @end
 
 
+@interface KSRBgColorController () <UIImagePickerControllerDelegate, UINavigationControllerDelegate>
+@end
 @implementation KSRBgColorController {
     UIColorWell *_well;
     UILabel *_status;
 }
 - (void)viewDidLoad {
     [super viewDidLoad];
-    self.title = @"键盘背景颜色";
+    self.title = @"键盘背景颜色/图片";
     self.view.backgroundColor = [UIColor systemGroupedBackgroundColor];
     UILabel *hint = [[UILabel alloc] initWithFrame:CGRectMake(20, 110, 350, 70)];
     hint.numberOfLines = 3;
-    hint.text = @"选整个键盘的背景色。保存后自动打开「键盘背景跟随皮肤」；点清除则回到皮肤背景色。";
+    hint.text = @"选整个键盘的背景色，或添加一张背景图片铺满整个键盘。保存后自动打开「键盘背景跟随皮肤」；点清除则回到皮肤背景。";
     hint.textColor = [UIColor secondaryLabelColor];
     [self.view addSubview:hint];
     _well = [[UIColorWell alloc] initWithFrame:CGRectMake(20, 200, 140, 64)];
@@ -1274,11 +1276,18 @@ static NSArray<NSArray<NSArray *> *> *KSRKeyRows(NSString *layout) {
     save.titleLabel.font = [UIFont boldSystemFontOfSize:17];
     [save addTarget:self action:@selector(saveColor) forControlEvents:UIControlEventTouchUpInside];
     [self.view addSubview:save];
+    UIButton *pick = [UIButton buttonWithType:UIButtonTypeSystem];
+    pick.frame = CGRectMake(20, 410, 350, 54);
+    pick.backgroundColor = [UIColor secondarySystemGroupedBackgroundColor];
+    pick.layer.cornerRadius = 14;
+    [pick setTitle:@"🖼 添加背景图片" forState:UIControlStateNormal];
+    [pick addTarget:self action:@selector(pickImage) forControlEvents:UIControlEventTouchUpInside];
+    [self.view addSubview:pick];
     UIButton *clear = [UIButton buttonWithType:UIButtonTypeSystem];
-    clear.frame = CGRectMake(20, 410, 350, 54);
+    clear.frame = CGRectMake(20, 480, 350, 54);
     clear.backgroundColor = [UIColor secondarySystemGroupedBackgroundColor];
     clear.layer.cornerRadius = 14;
-    [clear setTitle:@"清除自定义（用皮肤背景色）" forState:UIControlStateNormal];
+    [clear setTitle:@"清除自定义颜色和图片（用皮肤背景）" forState:UIControlStateNormal];
     [clear addTarget:self action:@selector(clearColor) forControlEvents:UIControlEventTouchUpInside];
     [self.view addSubview:clear];
 }
@@ -1289,7 +1298,33 @@ static NSArray<NSArray<NSArray *> *> *KSRKeyRows(NSString *layout) {
 }
 - (void)clearColor {
     KSRSetPrefValue(@"customBgColor", @"");
-    _status.text = @"✓ 已清除，回到皮肤背景色";
+    KSRSetPrefValue(@"customBgImage", @"");
+    _status.text = @"✓ 已清除，回到皮肤背景";
+}
+- (void)pickImage {
+    UIImagePickerController *picker = [[UIImagePickerController alloc] init];
+    picker.sourceType = UIImagePickerControllerSourceTypePhotoLibrary;
+    picker.delegate = self;
+    [self presentViewController:picker animated:YES completion:nil];
+}
+- (void)imagePickerController:(UIImagePickerController *)picker
+    didFinishPickingMediaWithInfo:(NSDictionary<UIImagePickerControllerInfoKey, id> *)info {
+    [picker dismissViewControllerAnimated:YES completion:nil];
+    UIImage *image = info[UIImagePickerControllerOriginalImage];
+    if (!image) return;
+    // Downscale to keep prefs small.
+    CGFloat maxSide = 900;
+    CGFloat scale = MIN(1.0, maxSide / MAX(image.size.width, image.size.height));
+    CGSize size = CGSizeMake(image.size.width * scale, image.size.height * scale);
+    UIGraphicsBeginImageContextWithOptions(size, NO, 1.0);
+    [image drawInRect:CGRectMake(0, 0, size.width, size.height)];
+    UIImage *small = UIGraphicsGetImageFromCurrentImageContext();
+    UIGraphicsEndImageContext();
+    NSData *jpeg = UIImageJPEGRepresentation(small ?: image, 0.8);
+    if (!jpeg) return;
+    KSRSetPrefValue(@"customBgImage", [jpeg base64EncodedStringWithOptions:0]);
+    KSRSetPrefValue(@"bgFollowSkin", @YES);
+    _status.text = @"✓ 背景图片已保存，整个键盘背景换成这张图";
 }
 @end
 

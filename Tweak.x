@@ -310,7 +310,10 @@ static void KSRApplyDeco(UIView *root) {
 
 static const void *kKSRBGImageKey = &kKSRBGImageKey;
 static void KSRApplyBGImage(UIView *root) {
-    UIImage *image = KSRImageFromOverride(@{@"image": kSkin[@"bgImage"] ?: @""});
+    // User-chosen whole-keyboard background picture wins over the skin's.
+    NSString *customBg = KSRPrefString(@"customBgImage", @"");
+    UIImage *image = KSRImageFromOverride(
+        @{@"image": customBg.length ? customBg : (kSkin[@"bgImage"] ?: @"")});
     UIImageView *imageView = objc_getAssociatedObject(root, kKSRBGImageKey);
     if (!image) {
         [imageView removeFromSuperview];
